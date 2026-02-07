@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DASS-21 抑郁-焦虑-压力量表筛查</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* 页头样式 */
+        header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .disclaimer {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-left: 4px solid #ffcc00;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: left;
+            margin-top: 20px;
+            font-size: 0.95rem;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 说明部分 */
+        .options-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin: 25px 0;
+            gap: 10px;
+        }
+
+        .option-item {
+            flex: 1;
+            min-width: 120px;
+            background-color: #f0f5ff;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .option-label {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background-color: #4b6cb7;
+            color: white;
+            border-radius: 50%;
+            line-height: 30px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        /* 按钮样式 */
+        .btn-primary, .btn-secondary {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background-color: #4b6cb7;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #3a5795;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(75, 108, 183, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: #f0f5ff;
+            color: #4b6cb7;
+            border: 2px solid #4b6cb7;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e1e9ff;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        /* 问题样式 */
+        #questions-container {
+            margin: 25px 0;
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .option {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+        }
+
+        .option.selected {
+            background-color: #e1f0ff;
+            border-color: #4b6cb7;
+            color: #4b6cb7;
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        #page-info {
+            font-weight: 600;
+            color: #4b6cb7;
+        }
+
+        /* 结果部分 */
+        .score-category {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .score-category h3 {
+            margin-bottom: 15px;
+            color: #4b6cb7;
+            font-size: 1.4rem;
+        }
+
+        .score-bar {
+            height: 25px;
+            background-color: #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .score-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4b6cb7, #6a8ce7);
+            border-radius: 12px;
+            transition: width 1.5s ease;
+        }
+
+        .score-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .score-details p {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        /* 严重程度标签 */
+        .level-normal, .level-mild, .level-moderate, .level-severe, .level-extreme {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .level-normal {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .level-mild {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .level-moderate {
+            background-color: #ffeaa7;
+            color: #856404;
+        }
+
+        .level-severe {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .level-extreme {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        /* 结果解读和建议 */
+        #interpretation, #recommendations {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        #interpretation h3, #recommendations h3 {
+            margin-bottom: 15px;
+            color: #4b6cb7;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #interpretation-content, #recommendations-content {
+            line-height: 1.7;
+        }
+
+        .recommendation-item {
+            background-color: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4b6cb7;
+        }
+
+        /* 页脚 */
+        footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            border-top: 1px solid #eee;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-details {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-heartbeat"></i> DASS-21 心理健康筛查</h1>
+            <p class="subtitle">抑郁-焦虑-压力量表（Depression Anxiety Stress Scales）</p>
+            <div class="disclaimer">
+                <p><strong>重要提示：</strong>本量表仅用于自我筛查和参考，不能替代专业医疗诊断。如果您得分较高或感到困扰，请寻求专业心理健康服务。</p>
+            </div>
+        </header>
+
+        <main>
+            <section id="instructions" class="card">
+                <h2><i class="fas fa-info-circle"></i> 使用说明</h2>
+                <p>请仔细阅读以下21个问题，根据<strong>过去一周</strong>的实际情况，选择最符合您的选项。</p>
+                <p>每个问题有四个选项：</p>
+                <div class="options-info">
+                    <div class="option-item"><span class="option-label">0</span> 不符合</div>
+                    <div class="option-item"><span class="option-label">1</span> 有时符合</div>
+                    <div class="option-item"><span class="option-label">2</span> 经常符合</div>
+                    <div class="option-item"><span class="option-label">3</span> 总是符合</div>
+                </div>
+                <button id="start-btn" class="btn-primary">开始测试</button>
+            </section>
+
+            <section id="questionnaire" class="card hidden">
+                <h2><i class="fas fa-clipboard-list"></i> DASS-21 量表</h2>
+                <div id="questions-container"></div>
+                <div class="navigation">
+                    <button id="prev-btn" class="btn-secondary"><i class="fas fa-arrow-left"></i> 上一页</button>
+                    <span id="page-info">第 <span id="current-page">1</span> 页 / 共 <span id="total-pages">3</span> 页</span>
+                    <button id="next-btn" class="btn-secondary">下一页 <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <button id="submit-btn" class="btn-primary hidden">提交答卷</button>
+            </section>
+
+            <section id="results" class="card hidden">
+                <h2><i class="fas fa-chart-bar"></i> 筛查结果</h2>
+                <div id="score-display">
+                    <div class="score-category">
+                        <h3>抑郁程度</h3>
+                        <div class="score-bar">
+                            <div id="depression-bar" class="score-fill"></div>
+                        </div>
+                        <div class="score-details">
+                            <p>原始分数: <span id="depression-raw">0</span> / 21</p>
+                            <p>标准分数: <span id="depression-standard">0</span> / 42</p>
+                            <p>程度: <span id="depression-level" class="level-normal">正常</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="score-category">
+                        <h3>焦虑程度</h3>
+                        <div class="score-bar">
+                            <div id="anxiety-bar" class="score-fill"></div>
+                        </div>
+                        <div class="score-details">
+                            <p>原始分数: <span id="anxiety-raw">0</span> / 21</p>
+                            <p>标准分数: <span id="anxiety-standard">0</span> / 42</p>
+                            <p>程度: <span id="anxiety-level" class="level-normal">正常</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="score-category">
+                        <h3>压力程度</h3>
+                        <div class="score-bar">
+                            <div id="stress-bar" class="score-fill"></div>
+                        </div>
+                        <div class="score-details">
+                            <p>原始分数: <span id="stress-raw">0</span> / 21</p>
+                            <p>标准分数: <span id="stress-standard">0</span> / 42</p>
+                            <p>程度: <span id="stress-level" class="level-normal">正常</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="interpretation">
+                    <h3><i class="fas fa-comment-medical"></i> 结果解读</h3>
+                    <div id="interpretation-content"></div>
+                </div>
+                
+                <div id="recommendations">
+                    <h3><i class="fas fa-hands-helping"></i> 建议</h3>
+                    <div id="recommendations-content"></div>
+                </div>
+                
+                <div class="actions">
+                    <button id="restart-btn" class="btn-secondary"><i class="fas fa-redo"></i> 重新测试</button>
+                    <button id="print-btn" class="btn-secondary"><i class="fas fa-print"></i> 打印结果</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>DASS-21 (Depression Anxiety Stress Scales) - 简体中文版</p>
+            <p>参考: Lovibond, S.H. & Lovibond, P.F. (1995). Manual for the Depression Anxiety Stress Scales. Sydney: Psychology Foundation.</p>
+            <p>© 2023 心理健康筛查工具 | 仅供教育参考使用</p>
+        </footer>
+    </div>
+
+    <script>
+        // DASS-21 问题数据
+        const dassQuestions = [
+            // 抑郁分量表 (3,5,10,13,16,17,21)
+            { id: 1, text: "我觉得很难让自己安静下来", category: "stress" },
+            { id: 2, text: "我感到口干", category: "anxiety" },
+            { id: 3, text: "我好像不再有任何愉快、舒畅的感觉", category: "depression" },
+            { id: 4, text: "我感到呼吸困难（例如不是做运动时也感到气促或透不过气来）", category: "anxiety" },
+            { id: 5, text: "我感到很难主动去开始工作", category: "depression" },
+            { id: 6, text: "我对事情往往做出过敏反应", category: "stress" },
+            { id: 7, text: "我感到颤抖（例如手震）", category: "anxiety" },
+            { id: 8, text: "我觉得自己消耗很多精神", category: "stress" },
+            { id: 9, text: "我担心一些可能让自己恐慌或出丑的场合", category: "anxiety" },
+            { id: 10, text: "我觉得自己对将来没有什么可期盼", category: "depression" },
+            { id: 11, text: "我感到忐忑不安", category: "stress" },
+            { id: 12, text: "我感到很难放松自己", category: "stress" },
+            { id: 13, text: "我感到忧郁沮丧", category: "depression" },
+            { id: 14, text: "我无法容忍任何阻碍我继续工作的事情", category: "stress" },
+            { id: 15, text: "我感到快要恐慌了", category: "anxiety" },
+            { id: 16, text: "我对任何事也不能热衷", category: "depression" },
+            { id: 17, text: "我觉得自己不怎么配做人", category: "depression" },
+            { id: 18, text: "我发觉自己很容易被触怒", category: "stress" },
+            { id: 19, text: "我察觉自己在没有明显的体力劳动时，也感到心律不正常", category: "anxiety" },
+            { id: 20, text: "我无缘无故地感到害怕", category: "anxiety" },
+            { id: 21, text: "我感到生命毫无意义", category: "depression" }
+        ];
+
+        // DASS-21 评分标准
+        const scoringCriteria = {
+            depression: [
+                { min: 0, max: 9, level: "正常", label: "level-normal" },
+                { min: 10, max: 13, level: "轻度", label: "level-mild" },
+                { min: 14, max: 20, level: "中度", label: "level-moderate" },
+                { min: 21, max: 27, level: "重度", label: "level-severe" },
+                { min: 28, max: 42, level: "极其严重", label: "level-extreme" }
+            ],
+            anxiety: [
+                { min: 0, max: 7, level: "正常", label: "level-normal" },
+                { min: 8, max: 9, level: "轻度", label: "level-mild" },
+                { min: 10, max: 14, level: "中度", label: "level-moderate" },
+                { min: 15, max: 19, level: "重度", label: "level-severe" },
+                { min: 20, max: 42, level: "极其严重", label: "level-extreme" }
+            ],
+            stress: [
+                { min: 0, max: 14, level: "正常", label: "level-normal" },
+                { min: 15, max: 18, level: "轻度", label: "level-mild" },
+                { min: 19, max: 25, level: "中度", label: "level-moderate" },
+                { min: 26, max: 33, level: "重度", label: "level-severe" },
+                { min: 34, max: 42, level: "极其严重", label: "level-extreme" }
+            ]
+        };
+
+        // 应用状态
+        let currentPage = 1;
+        const questionsPerPage = 7;
+        let answers = new Array(dassQuestions.length).fill(null);
+
+        // DOM 元素
+        const instructionsSection = document.getElementById('instructions');
+        const questionnaireSection = document.getElementById('questionnaire');
+        const resultsSection = document.getElementById('results');
+        const questionsContainer = document.getElementById('questions-container');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const printBtn = document.getElementById('print-btn');
+        const currentPageSpan = document.getElementById('current-page');
+        const totalPagesSpan = document.getElementById('total-pages');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            totalPagesSpan.textContent = Math.ceil(dassQuestions.length / questionsPerPage);
+            
+            // 事件监听器
+            startBtn.addEventListener('click', startQuestionnaire);
+            prevBtn.addEventListener('click', goToPrevPage);
+            nextBtn.addEventListener('click', goToNextPage);
+            submitBtn.addEventListener('click', showResults);
+            restartBtn.addEventListener('click', restartQuestionnaire);
+            printBtn.addEventListener('click', printResults);
+            
+            // 初始化问卷
+            renderQuestions();
+        });
+
+        // 开始问卷
+        function startQuestionnaire() {
+            instructionsSection.classList.add('hidden');
+            questionnaireSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            currentPage = 1;
+            updateNavigation();
+        }
+
+        // 渲染问题
+        function renderQuestions() {
+            questionsContainer.innerHTML = '';
+            
+            const startIndex = (currentPage - 1) * questionsPerPage;
+            const endIndex = Math.min(startIndex + questionsPerPage, dassQuestions.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+                const question = dassQuestions[i];
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+                questionElement.innerHTML = `
+                    <div class="question-text">${question.id}. ${question.text}</div>
+                    <div class="options">
+                        ${[0, 1, 2, 3].map(value => `
+                            <label class="option ${answers[i] === value ? 'selected' : ''}">
+                                <input type="radio" name="question-${question.id}" value="${value}" 
+                                       ${answers[i] === value ? 'checked' : ''}>
+                                ${getOptionText(value)}
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                
+                // 添加事件监听器
+                const radioInputs = questionElement.querySelectorAll('input[type="radio"]');
+                radioInputs.forEach(input => {
+                    input.addEventListener('change', function() {
+                        answers[i] = parseInt(this.value);
+                        renderQuestions(); // 重新渲染以更新选中状态
+                    });
+                });
+                
+                questionsContainer.appendChild(questionElement);
+            }
+            
+            updateNavigation();
+        }
+
+        // 获取选项文本
+        function getOptionText(value) {
+            const texts = ["不符合", "有时符合", "经常符合", "总是符合"];
+            return `<span class="option-label">${value}</span> ${texts[value]}`;
+        }
+
+        // 更新导航
+        function updateNavigation() {
+            currentPageSpan.textContent = currentPage;
+            
+            // 更新按钮状态
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === Math.ceil(dassQuestions.length / questionsPerPage);
+            
+            // 显示/隐藏提交按钮
+            submitBtn.classList.toggle('hidden', currentPage !== Math.ceil(dassQuestions.length / questionsPerPage));
+            
+            // 检查当前页是否已回答
+            const startIndex = (currentPage - 1) * questionsPerPage;
+            const endIndex = Math.min(startIndex + questionsPerPage, dassQuestions.length);
+            const pageAnswered = answers.slice(startIndex, endIndex).every(answer => answer !== null);
+            
+            nextBtn.disabled = !pageAnswered && !nextBtn.disabled;
+            if (submitBtn.classList.contains('hidden') === false) {
+                const allAnswered = answers.every(answer => answer !== null);
+                submitBtn.disabled = !allAnswered;
+            }
+        }
+
+        // 上一页
+        function goToPrevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderQuestions();
+            }
+        }
+
+        // 下一页
+        function goToNextPage() {
+            const totalPages = Math.ceil(dassQuestions.length / questionsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderQuestions();
+            }
+        }
+
+        // 计算分数
+        function calculateScores() {
+            let depressionScore = 0;
+            let anxietyScore = 0;
+            let stressScore = 0;
+            
+            dassQuestions.forEach((question, index) => {
+                const answer = answers[index];
+                if (answer !== null) {
+                    switch(question.category) {
+                        case 'depression':
+                            depressionScore += answer;
+                            break;
+                        case 'anxiety':
+                            anxietyScore += answer;
+                            break;
+                        case 'stress':
+                            stressScore += answer;
+                            break;
+                    }
+                }
+            });
+            
+            // DASS-21 分数需要乘以2以匹配原始DASS-42
+            return {
+                depression: {
+                    raw: depressionScore,
+                    standard: depressionScore * 2,
+                    level: getSeverityLevel('depression', depressionScore * 2)
+                },
+                anxiety: {
+                    raw: anxietyScore,
+                    standard: anxietyScore * 2,
+                    level: getSeverityLevel('anxiety', anxietyScore * 2)
+                },
+                stress: {
+                    raw: stressScore,
+                    standard: stressScore * 2,
+                    level: getSeverityLevel('stress', stressScore * 2)
+                }
+            };
+        }
+
+        // 获取严重程度
+        function getSeverityLevel(category, score) {
+            const criteria = scoringCriteria[category];
+            for (const criterion of criteria) {
+                if (score >= criterion.min && score <= criterion.max) {
+                    return {
+                        level: criterion.level,
+                        label: criterion.label
+                    };
+                }
+            }
+            return { level: "未知", label: "level-normal" };
+        }
+
+        // 显示结果
+        function showResults() {
+            const scores = calculateScores();
+            
+            // 更新分数显示
+            document.getElementById('depression-raw').textContent = scores.depression.raw;
+            document.getElementById('depression-standard').textContent = scores.depression.standard;
+            document.getElementById('depression-level').textContent = scores.depression.level.level;
+            document.getElementById('depression-level').className = scores.depression.level.label;
+            
+            document.getElementById('anxiety-raw').textContent = scores.anxiety.raw;
+            document.getElementById('anxiety-standard').textContent = scores.anxiety.standard;
+            document.getElementById('anxiety-level').textContent = scores.anxiety.level.level;
+            document.getElementById('anxiety-level').className = scores.anxiety.level.label;
+            
+            document.getElementById('stress-raw').textContent = scores.stress.raw;
+            document.getElementById('stress-standard').textContent = scores.stress.standard;
+            document.getElementById('stress-level').textContent = scores.stress.level.level;
+            document.getElementById('stress-level').className = scores.stress.level.label;
+            
+            // 更新进度条
+            setTimeout(() => {
+                document.getElementById('depression-bar').style.width = `${(scores.depression.standard / 42) * 100}%`;
+                document.getElementById('anxiety-bar').style.width = `${(scores.anxiety.standard / 42) * 100}%`;
+                document.getElementById('stress-bar').style.width = `${(scores.stress.standard / 42) * 100}%`;
+            }, 100);
+            
+            // 生成解读
+            generateInterpretation(scores);
+            
+            // 生成建议
+            generateRecommendations(scores);
+            
+            // 显示结果部分
+            questionnaireSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+        }
+
+        // 生成解读
+        function generateInterpretation(scores) {
+            const interpretationContent = document.getElementById('interpretation-content');
+            let interpretationHTML = '';
+            
+            // 总体解读
+            interpretationHTML += `<p>DASS-21量表评估了您在过去一周内抑郁、焦虑和压力三个方面的情绪状态。每个维度的分数范围是0-42分，分数越高表示该维度的症状越严重。</p>`;
+            
+            // 抑郁解读
+            interpretationHTML += `<div class="recommendation-item">
+                <h4>抑郁维度</h4>
+                <p>您的抑郁维度得分为 <strong>${scores.depression.standard}</strong> 分，属于 <strong>${scores.depression.level.level}</strong> 范围。${getDepressionInterpretation(scores.depression.level.level)}</p>
+            </div>`;
+            
+            // 焦虑解读
+            interpretationHTML += `<div class="recommendation-item">
+                <h4>焦虑维度</h4>
+                <p>您的焦虑维度得分为 <strong>${scores.anxiety.standard}</strong> 分，属于 <strong>${scores.anxiety.level.level}</strong> 范围。${getAnxietyInterpretation(scores.anxiety.level.level)}</p>
+            </div>`;
+            
+            // 压力解读
+            interpretationHTML += `<div class="recommendation-item">
+                <h4>压力维度</h4>
+                <p>您的压力维度得分为 <strong>${scores.stress.standard}</strong> 分，属于 <strong>${scores.stress.level.level}</strong> 范围。${getStressInterpretation(scores.stress.level.level)}</p>
+            </div>`;
+            
+            interpretationContent.innerHTML = interpretationHTML;
+        }
+
+        // 抑郁解读
+        function getDepressionInterpretation(level) {
+            switch(level) {
+                case '正常': return '您的抑郁情绪在正常范围内，表明您目前没有明显的抑郁症状。';
+                case '轻度': return '您可能正在经历轻度的抑郁情绪，这可能包括情绪低落、兴趣减退等。建议关注自己的情绪变化。';
+                case '中度': return '您可能正在经历中度的抑郁症状，这可能对日常生活造成一定影响。建议考虑寻求专业支持。';
+                case '重度': return '您的抑郁症状较为严重，可能已经显著影响您的日常生活和功能。强烈建议寻求专业心理健康服务。';
+                case '极其严重': return '您的抑郁症状非常严重，急需专业心理健康干预。请尽快联系心理健康专业人士或就医。';
+                default: return '';
+            }
+        }
+
+        // 焦虑解读
+        function getAnxietyInterpretation(level) {
+            switch(level) {
+                case '正常': return '您的焦虑情绪在正常范围内，表明您目前没有明显的焦虑症状。';
+                case '轻度': return '您可能正在经历轻度的焦虑情绪，这可能包括紧张、担忧等。建议学习一些放松技巧。';
+                case '中度': return '您可能正在经历中度的焦虑症状，这可能对日常生活造成一定影响。建议考虑寻求专业支持。';
+                case '重度': return '您的焦虑症状较为严重，可能已经显著影响您的日常生活和功能。强烈建议寻求专业心理健康服务。';
+                case '极其严重': return '您的焦虑症状非常严重，急需专业心理健康干预。请尽快联系心理健康专业人士或就医。';
+                default: return '';
+            }
+        }
+
+        // 压力解读
+        function getStressInterpretation(level) {
+            switch(level) {
+                case '正常': return '您的压力水平在正常范围内，表明您目前能较好地应对生活中的压力。';
+                case '轻度': return '您可能正在经历轻度的压力反应，这可能包括紧张、易怒等。建议学习一些压力管理技巧。';
+                case '中度': return '您可能正在经历中度的压力反应，这可能对日常生活造成一定影响。建议考虑调整生活方式和寻求支持。';
+                case '重度': return '您的压力反应较为严重，可能已经显著影响您的日常生活和功能。强烈建议寻求专业心理健康服务。';
+                case '极其严重': return '您的压力反应非常严重，急需专业心理健康干预。请尽快联系心理健康专业人士或就医。';
+                default: return '';
+            }
+        }
+
+        // 生成建议
+        function generateRecommendations(scores) {
+            const recommendationsContent = document.getElementById('recommendations-content');
+            let recommendationsHTML = '';
+            
+            // 通用建议
+            recommendationsHTML += `<div class="recommendation-item">
+                <h4><i class="fas fa-heart"></i> 自我关爱</h4>
+                <p>无论您的分数如何，自我关爱都是重要的。确保获得足够的睡眠、均衡饮食和适度运动。</p>
+            </div>`;
+            
+            // 根据分数提供建议
+            const maxScore = Math.max(scores.depression.level.level, scores.anxiety.level.level, scores.stress.level.level);
+            
+            if (maxScore === '正常' || maxScore === '轻度') {
+                recommendationsHTML += `<div class="recommendation-item">
+                    <h4><i class="fas fa-book"></i> 自助资源</h4>
+                    <p>您可以尝试正念冥想、深呼吸练习或记录情绪日记来管理情绪。有许多免费的手机应用和在线资源可供使用。</p>
+                </div>`;
+            } else if (maxScore === '中度') {
+                recommendationsHTML += `<div class="recommendation-item">
+                    <h4><i class="fas fa-user-md"></i> 专业咨询</h4>
+                    <p>考虑预约心理咨询师或心理医生进行一次评估。早期干预通常能带来更好的恢复效果。</p>
+                </div>`;
+            } else {
+                recommendationsHTML += `<div class="recommendation-item">
+                    <h4><i class="fas fa-handshake"></i> 立即寻求帮助</h4>
+                    <p>强烈建议您尽快联系心理健康专业人士。您可以联系当地的心理健康热线、医院精神科或心理咨询中心。</p>
+                </div>`;
+                
+                recommendationsHTML += `<div class="recommendation-item">
+                    <h4><i class="fas fa-phone-alt"></i> 紧急联系方式</h4>
+                    <p>如果您有自伤或伤害他人的念头，请立即拨打当地的心理危机干预热线或前往最近的医院急诊室。</p>
+                </div>`;
+            }
+            
+            // 社会支持建议
+            recommendationsHTML += `<div class="recommendation-item">
+                <h4><i class="fas fa-users"></i> 社会支持</h4>
+                <p>与信任的朋友、家人谈论您的感受。社会支持是应对情绪困难的重要资源。</p>
+            </div>`;
+            
+            recommendationsContent.innerHTML = recommendationsHTML;
+        }
+
+        // 重新开始问卷
+        function restartQuestionnaire() {
+            answers = new Array(dassQuestions.length).fill(null);
+            currentPage = 1;
+            resultsSection.classList.add('hidden');
+            instructionsSection.classList.remove('hidden');
+        }
+
+        // 打印结果
+        function printResults() {
+            const printWindow = window.open('', '_blank');
+            const scores = calculateScores();
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>DASS-21 筛查结果</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; }
+                        h1, h2, h3 { color: #333; }
+                        .score-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        .score-table th, .score-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                        .score-table th { background-color: #f2f2f2; }
+                        .level-normal { background-color: #d4edda; }
+                        .level-mild { background-color: #fff3cd; }
+                        .level-moderate { background-color: #ffeaa7; }
+                        .level-severe { background-color: #f8d7da; }
+                        .level-extreme { background-color: #dc3545; color: white; }
+                        .recommendation { background-color: #f8f9fa; padding: 15px; margin: 15px 0; border-left: 4px solid #4b6cb7; }
+                        .footer { margin-top: 30px; font-size: 12px; color: #666; text-align: center; }
+                    </style>
+                </head>
+                <body>
+                    <h1>DASS-21 筛查结果报告</h1>
+                    <p><strong>测试日期：</strong> ${new Date().toLocaleDateString('zh-CN')}</p>
+                    
+                    <h2>分数汇总</h2>
+                    <table class="score-table">
+                        <tr>
+                            <th>维度</th>
+                            <th>原始分数 (0-21)</th>
+                            <th>标准分数 (0-42)</th>
+                            <th>程度</th>
+                        </tr>
+                        <tr>
+                            <td>抑郁</td>
+                            <td>${scores.depression.raw}</td>
+                            <td>${scores.depression.standard}</td>
+                            <td class="${scores.depression.level.label}">${scores.depression.level.level}</td>
+                        </tr>
+                        <tr>
+                            <td>焦虑</td>
+                            <td>${scores.anxiety.raw}</td>
+                            <td>${scores.anxiety.standard}</td>
+                            <td class="${scores.anxiety.level.label}">${scores.anxiety.level.level}</td>
+                        </tr>
+                        <tr>
+                            <td>压力</td>
+                            <td>${scores.stress.raw}</td>
+                            <td>${scores.stress.standard}</td>
+                            <td class="${scores.stress.level.label}">${scores.stress.level.level}</td>
+                        </tr>
+                    </table>
+                    
+                    <h2>结果解读</h2>
+                    <div class="recommendation">
+                        <h3>抑郁维度</h3>
+                        <p>${getDepressionInterpretation(scores.depression.level.level)}</p>
+                    </div>
+                    <div class="recommendation">
+                        <h3>焦虑维度</h3>
+                        <p>${getAnxietyInterpretation(scores.anxiety.level.level)}</p>
+                    </div>
+                    <div class="recommendation">
+                        <h3>压力维度</h3>
+                        <p>${getStressInterpretation(scores.stress.level.level)}</p>
+                    </div>
+                    
+                    <h2>重要提醒</h2>
+                    <p>此结果仅为自我筛查参考，不能替代专业医疗诊断。如果您的分数较高或感到困扰，请寻求专业心理健康服务。</p>
+                    
+                    <div class="footer">
+                        <p>DASS-21 (Depression Anxiety Stress Scales) - 简体中文版</p>
+                        <p>参考: Lovibond, S.H. & Lovibond, P.F. (1995). Manual for the Depression Anxiety Stress Scales. Sydney: Psychology Foundation.</p>
+                        <p>© ${new Date().getFullYear()} 心理健康筛查工具 | 仅供教育参考使用</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+            }, 250);
+        }
+    </script>
+</body>
+</html>
